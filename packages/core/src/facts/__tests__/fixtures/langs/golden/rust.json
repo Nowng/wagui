@@ -1,0 +1,79 @@
+{
+  "language": "rust",
+  "fixture": "golden-rust.rs",
+  "factCount": 8,
+  "facts": [
+    {
+      "id": "function:calculate_sum:5",
+      "kind": "function",
+      "name": "calculate_sum",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-rust.rs",
+      "startLine": 5,
+      "endLine": 7,
+      "digest": "sha256:e7f53d3728b539176fd9852d3514306c55a1addae57e3ce06613ec43352b2b48"
+    },
+    {
+      "id": "block:Point:9",
+      "kind": "block",
+      "name": "Point",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-rust.rs",
+      "startLine": 9,
+      "endLine": 12,
+      "digest": "sha256:eb082247ed92e72640b9f2bf649555cdaec6b6315716b0011753316a55242718"
+    },
+    {
+      "id": "block:Color:14",
+      "kind": "block",
+      "name": "Color",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-rust.rs",
+      "startLine": 14,
+      "endLine": 18,
+      "digest": "sha256:574349e854375521544cb95adf095945f872050488382013c1ef0b98973eb72d"
+    },
+    {
+      "id": "block:Drawable:20",
+      "kind": "block",
+      "name": "Drawable",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-rust.rs",
+      "startLine": 20,
+      "endLine": 22,
+      "digest": "sha256:e460a8224b68144f3815c13d8e8b326e69e1218e765580a679b70b263fd8b9c8"
+    },
+    {
+      "id": "block:impl_item@24:24",
+      "kind": "block",
+      "name": "impl_item@24",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-rust.rs",
+      "startLine": 24,
+      "endLine": 28,
+      "digest": "sha256:5ef28f6246d66ac1c25f76f46e15319a646ad6d46f578114d743661e03850d74"
+    },
+    {
+      "id": "function:draw:25",
+      "kind": "function",
+      "name": "draw",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-rust.rs",
+      "startLine": 25,
+      "endLine": 27,
+      "digest": "sha256:0070e8199766df1c9a8dc3a5da06e4679d607998e11cb223dfe4d767fbe79905"
+    },
+    {
+      "id": "block:geometry:30",
+      "kind": "block",
+      "name": "geometry",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-rust.rs",
+      "startLine": 30,
+      "endLine": 34,
+      "digest": "sha256:5e2b3efa965f48a23705abd3187a06e4882c7b83dbf84821f1542bd5f5f45b28"
+    },
+    {
+      "id": "block:Circle:31",
+      "kind": "block",
+      "name": "Circle",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-rust.rs",
+      "startLine": 31,
+      "endLine": 33,
+      "digest": "sha256:0c207bf968c3225b8ee9623f632143f297c58e4af6d2c64bf0605e6eca927e4d"
+    }
+  ]
+}

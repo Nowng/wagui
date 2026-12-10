@@ -1,0 +1,97 @@
+{
+  "language": "php",
+  "fixture": "golden-php.php",
+  "factCount": 10,
+  "facts": [
+    {
+      "id": "function:calculateTotal:5",
+      "kind": "function",
+      "name": "calculateTotal",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-php.php",
+      "startLine": 5,
+      "endLine": 11,
+      "digest": "sha256:ce0e1397887437c27d445d0aeb7210ff80b0424f4716ae0d5969a8fd25709242"
+    },
+    {
+      "id": "block:ShoppingCart:14",
+      "kind": "block",
+      "name": "ShoppingCart",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-php.php",
+      "startLine": 14,
+      "endLine": 30,
+      "digest": "sha256:ccbeb507002b004de8e8bd92c1606cee804153a3e2c1f7f879210f13222f0039"
+    },
+    {
+      "id": "function:addItem:17",
+      "kind": "function",
+      "name": "addItem",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-php.php",
+      "startLine": 17,
+      "endLine": 19,
+      "digest": "sha256:99993c79756dbd6861bad87a0c85b7d0be8871cdce596d89eaf87690aff679e8"
+    },
+    {
+      "id": "function:removeItem:21",
+      "kind": "function",
+      "name": "removeItem",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-php.php",
+      "startLine": 21,
+      "endLine": 25,
+      "digest": "sha256:5744004a5dc08fca2583ce19d9c9fdf414e58c947ed2c6400e6d485d5fb93189"
+    },
+    {
+      "id": "function:getTotal:27",
+      "kind": "function",
+      "name": "getTotal",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-php.php",
+      "startLine": 27,
+      "endLine": 29,
+      "digest": "sha256:d6bd26f2edd205c4e03eea903c6b2738f0a9381bf0d5c1ba485e0566e1fdbc8e"
+    },
+    {
+      "id": "block:PaymentGateway:33",
+      "kind": "block",
+      "name": "PaymentGateway",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-php.php",
+      "startLine": 33,
+      "endLine": 36,
+      "digest": "sha256:7e1da042f5f5cff7c4582cf763a67acdc0bec0f87d4c7d27d1bca9f8362ba3c6"
+    },
+    {
+      "id": "function:processPayment:34",
+      "kind": "function",
+      "name": "processPayment",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-php.php",
+      "startLine": 34,
+      "endLine": 34,
+      "digest": "sha256:ae848af0409fff11a292d4f7eef3e80205786f7041b1f8def9d2f91ea9bf93eb"
+    },
+    {
+      "id": "function:refund:35",
+      "kind": "function",
+      "name": "refund",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-php.php",
+      "startLine": 35,
+      "endLine": 35,
+      "digest": "sha256:42f22248c56506c138e521b416b238653619c3ae9592b71bf3f7b5bce1d2c7d3"
+    },
+    {
+      "id": "block:Loggable:39",
+      "kind": "block",
+      "name": "Loggable",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-php.php",
+      "startLine": 39,
+      "endLine": 43,
+      "digest": "sha256:6619173a42b99ec790468246660404c39e6283ed304b812ff24bb9596e16b974"
+    },
+    {
+      "id": "function:log:40",
+      "kind": "function",
+      "name": "log",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-php.php",
+      "startLine": 40,
+      "endLine": 42,
+      "digest": "sha256:86c8f5c3fd7af76d5e6694182a4b53496ab3c8b550d49447f43926219246bf4d"
+    }
+  ]
+}

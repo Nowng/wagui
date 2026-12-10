@@ -1,0 +1,70 @@
+{
+  "language": "ruby",
+  "fixture": "golden-ruby.rb",
+  "factCount": 7,
+  "facts": [
+    {
+      "id": "function:calculate_average:4",
+      "kind": "function",
+      "name": "calculate_average",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-ruby.rb",
+      "startLine": 4,
+      "endLine": 6,
+      "digest": "sha256:669c91a6169569453f850713f01021d9b01c159ee233e4eb8eed5587fc920d51"
+    },
+    {
+      "id": "block:Product:9",
+      "kind": "block",
+      "name": "Product",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-ruby.rb",
+      "startLine": 9,
+      "endLine": 24,
+      "digest": "sha256:d44521426f3e01febeb40d94c563eed3460b635a8564291e643feebdc11463c9"
+    },
+    {
+      "id": "function:initialize:12",
+      "kind": "function",
+      "name": "initialize",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-ruby.rb",
+      "startLine": 12,
+      "endLine": 15,
+      "digest": "sha256:c0a6a5d41e54ad758734251816a5a1ac35aa49b2919820ce108005bd87891bfe"
+    },
+    {
+      "id": "function:apply_discount:17",
+      "kind": "function",
+      "name": "apply_discount",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-ruby.rb",
+      "startLine": 17,
+      "endLine": 19,
+      "digest": "sha256:6d29b0871dea166268cccfd6d02393672739ecba4bdc4f5300850cf7e494264c"
+    },
+    {
+      "id": "function:to_s:21",
+      "kind": "function",
+      "name": "to_s",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-ruby.rb",
+      "startLine": 21,
+      "endLine": 23,
+      "digest": "sha256:31587bfc0f437b2734969517efe7fa15e31ba7af1aaa5dbae38222f40a5e8ff7"
+    },
+    {
+      "id": "block:Order:38",
+      "kind": "block",
+      "name": "Order",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-ruby.rb",
+      "startLine": 38,
+      "endLine": 47,
+      "digest": "sha256:eeb22706d3d2ce97a8988de05853dc46206a021332c9a6274bf3d8da16d08c7f"
+    },
+    {
+      "id": "function:initialize:43",
+      "kind": "function",
+      "name": "initialize",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-ruby.rb",
+      "startLine": 43,
+      "endLine": 46,
+      "digest": "sha256:e08923e76b049daffd2424f50c5b40998ee8351aa782608dab4544fe5ebf0f38"
+    }
+  ]
+}
