@@ -50,7 +50,7 @@ wagui helps you:
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone [<repository-url>](https://github.com/Nowng/wagui.git)
 cd wagui
 
 # Install dependencies
