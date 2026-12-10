@@ -1,0 +1,14 @@
+# Python dependencies for wagui tool adapters.
+
+# Placeholder: no Python packages are required by the Phase 0 spike yet.
+# Future tool adapters (spec §5, external tool layer) and SE tools will add
+# their dependencies here, e.g.:
+#
+# tree-sitter>=0.21
+# lxml>=5.0
+
+# This file is the Python manifest for wagui. The current fact extractor
+# (extractors/python/extract.py) is stdlib-only and needs no packages, so
+# `scripts/setup.sh` does not create a venv. When future adapters add real
+# dependencies here, install them with `pip install -r scripts/python/requirements.txt`
+# (ideally into a project-local venv) and re-enable venv handling in setup.sh.
