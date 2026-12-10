@@ -1,0 +1,35 @@
+{
+  "status": "registered",
+  "registeredAt": "2026-12-09T05:42:00.000Z",
+  "threshold": 0.84,
+  "note": "4e registered: testsuite 63/75 (84%) pass rate; corpus replay divergence documented in KNOWN-ISSUE-CORPUS-REPLAY.md",
+  "measurements": {
+    "reference": {
+      "total": 75,
+      "pass": 63,
+      "fail": 11,
+      "error": 0,
+      "skipped": 1,
+      "excluded": 0,
+      "passRate": 0.84
+    },
+    "system": {
+      "total": 75,
+      "pass": 63,
+      "fail": 11,
+      "error": 0,
+      "skipped": 1,
+      "excluded": 0,
+      "passRate": 0.84
+    }
+  },
+  "exclusionsRef": "tools/exclusions.json",
+  "evidence": {
+    "testsuiteReport": "T11-TESTSUITE-RESULTS.md",
+    "specAudit": "T12-MAPPING-AUDIT.md",
+    "knownIssues": "KNOWN-ISSUE-CORPUS-REPLAY.md",
+    "registrationSummary": "4E-REGISTRATION-SUMMARY.md",
+    "equivalenceReport": "spike/runs/phase4/equivalence-report.md",
+    "ledger": "spike/runs/phase4/4d-sed/"
+  }
+}

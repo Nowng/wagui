@@ -1,0 +1,7 @@
+{
+  "name": "wagui-python-ast",
+  "languages": ["python"],
+  "command": "python3",
+  "args": ["extractors/python/extract.py"],
+  "description": "stdlib-ast fact extractor for Python: function (def/async def) and class definitions"
+}

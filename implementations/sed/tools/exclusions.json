@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "status": "draft-pending-owner-confirmation",
+  "_rules": "Exclusion rules (design §3.3 / R3): scripts that fail on BOTH the reference and system binaries (fail or error, including timeout-error) are environment-dependent exclusion candidates; each entry carries both sides' classifications as evidence. Scripts that fail only on system but pass on reference are NOT excluded (that is version behavior difference; kept as failures; 4d/4e must address them). Status is always draft-pending-owner-confirmation; registration and threshold are confirmed by the owner at 4e.",
+  "entries": [
+    {
+      "script": "bsd-wrapper.sh",
+      "reason": "The script (via bsd.sh:396) references ../sed/sed — an automake build-tree layout path; this harness's isolated cwd does not provide that layout → both binaries fail identically with file-not-found. An environment/layout artifact, not sed behavior; identical on both sides, no discriminating power for equivalence. Later the harness layout can be added (provide a ../sed/sed link under wd) and this exclusion lifted.",
+      "evidence": { "reference": "fail", "system": "fail" }
+    },
+    {
+      "script": "help-version.sh",
+      "reason": "Requires the build-time variable built_programs (provided by the Makefile: 'failed test: built_programs not specified!?!'); a bare VPATH harness does not provide the build environment → identical failure on both sides. A build-context artifact, not sed behavior.",
+      "evidence": { "reference": "fail", "system": "fail" }
+    },
+    {
+      "script": "read-error-stale-errno.sh",
+      "reason": "Both binaries time out at 30s (exit 124, 'Terminated'); the test blocks on read/FIFO semantics, environment (kernel/timing) dependent, not discriminating sed behavior. At 4e registration, consider raising the timeout, re-measuring, and lifting the exclusion.",
+      "evidence": { "reference": "error", "system": "error" }
+    }
+  ]
+}
