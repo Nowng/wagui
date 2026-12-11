@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,7 +12,7 @@ type ExtensionAPI = {
 };
 
 /**
- * wagui extension: registers the wagui MCP server (14 wg_ tools) when the
+ * wagui extension: registers the wagui MCP server (16 wg_ tools) when the
  * built package is present. Fails softly with a clear message otherwise.
  */
 export default function wagui(pi: ExtensionAPI) {
@@ -23,9 +24,20 @@ export default function wagui(pi: ExtensionAPI) {
   const serverPath = path.join(pkgRoot, "packages/mcp/dist/index.js");
 
   if (typeof pi.registerMcpServer === "function") {
-    pi.registerMcpServer("wagui", { command: "node", args: [serverPath] });
+    if (fs.existsSync(serverPath)) {
+      pi.registerMcpServer("wagui", { command: "node", args: [serverPath] });
+    } else {
+      console.error(
+        `[wagui] MCP server entry point not found: ${serverPath}`,
+      );
+      console.error(
+        "[wagui] Build the packages first: run 'pnpm install && pnpm -r build' in the wagui repository.",
+      );
+    }
   } else {
-    console.error("[wagui] registerMcpServer unavailable in this pi version");
+    console.error(
+      "[wagui] registerMcpServer unavailable in this pi version; register manually: pi mcp add wagui -- node <repo>/packages/mcp/dist/index.js",
+    );
   }
 
   pi.on("session_start", (_event, ctx) => {
