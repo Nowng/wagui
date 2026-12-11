@@ -123,16 +123,16 @@ Use MCP tools for human-in-the-loop review:
 // 1. Get review queue
 wg_review_queue({
   root: "spike/runs/phase1/sed/store",
-  status: "under_review",
+  status: ["under_review"],
   limit: 10
 })
 
 // 2. Review each spec and submit decision
 wg_review_submit({
   root: "spike/runs/phase1/sed/store",
-  id: "compile.compile-string",
+  specId: "compile.compile-string",
   decision: "confirm",
-  by: "reviewer@example.com",
+  reviewer: "reviewer@example.com",
   note: "Citations verified, logic correct"
 })
 ```
@@ -165,19 +165,19 @@ Fetch specs for review with optional filters and sampling.
 
 **Parameters:**
 - `root` (required): Spec store root path
-- `status` (optional): Filter by status (default: "under_review")
-- `type` (optional): Filter by type (requirement, design, impl, test)
-- `limit` (optional): Max specs to return (default: 20)
-- `seed` (optional): Random seed for sampling
-- `sampleRatio` (optional): Ratio 0-1 for sampling
+- `status` (optional): Array of statuses to filter by (default: ["under_review"])
+- `limit` (optional): Max specs to return
+- `sample` (optional): Sample size (count) for spot-checks
+
+**Returns:** `{ count, specs: [{ id, title, status, confidence }] }`
 
 **Example:**
 ```typescript
 wg_review_queue({
   root: "spike/runs/phase1/sed/store",
-  status: "under_review",
+  status: ["under_review"],
   limit: 20,
-  sampleRatio: 0.5
+  sample: 10
 })
 ```
 
@@ -185,20 +185,25 @@ wg_review_queue({
 
 Submit a review decision and update spec state.
 
+- `confirm` transitions the spec to `confirmed` (gated: every cited source must
+  exist on disk with a matching digest, otherwise the transition is rejected).
+- `reject` transitions the spec to `unknown` (the rework pool) and requires a
+  note with the reason.
+
 **Parameters:**
 - `root` (required): Spec store root path
-- `id` (required): Spec ID
-- `decision` (required): "confirm", "reject", or "defer"
-- `by` (required): Reviewer identifier
-- `note` (optional): Review notes
+- `specId` (required): Spec ID
+- `decision` (required): "confirm" or "reject"
+- `reviewer` (optional): Reviewer identifier (default: "agent")
+- `note` (optional): Review notes (required when rejecting)
 
 **Example:**
 ```typescript
 wg_review_submit({
   root: "spike/runs/phase1/sed/store",
-  id: "compile.compile-string",
+  specId: "compile.compile-string",
   decision: "confirm",
-  by: "reviewer@example.com",
+  reviewer: "reviewer@example.com",
   note: "Verified against sed-4.9 source code"
 })
 ```
@@ -218,12 +223,13 @@ wg_coverage({
 
 #### wg_check_drift
 
-Detect drift between specs and source code.
+Detect drift between specs and source code. The store already knows its source
+root (recorded when the store was created); pass `factsPath` only if your
+facts live somewhere other than the store default.
 
 ```typescript
 wg_check_drift({
-  root: "spike/runs/phase1/sed/store",
-  sourceRoot: "spike/targets/sed"
+  root: "spike/runs/phase1/sed/store"
 })
 ```
 
@@ -240,8 +246,7 @@ npx tsx packages/core/scripts/wg-check-drift.ts \
 
 # Using MCP tool
 wg_check_drift({
-  root: "spike/runs/phase1/sed/store",
-  sourceRoot: "spike/targets/sed"
+  root: "spike/runs/phase1/sed/store"
 })
 ```
 
@@ -312,8 +317,7 @@ When drift is detected:
    ```typescript
    wg_review_queue({
      root: "spike/runs/phase1/sed/store",
-     sampleRatio: 0.1,  // 10% sample
-     seed: 42
+     sample: 10  // spot-check 10 specs
    })
    ```
 
@@ -355,7 +359,7 @@ When drift is detected:
 ### Performance Tips
 
 - **Batch size:** 20-50 specs per session is optimal
-- **Sampling:** Use `sampleRatio: 0.1-0.5` for large stores
+- **Sampling:** Use `sample: 20` (a count, not a ratio) for large stores
 - **Drift checks:** Run after code changes, not continuously
 - **Event logs:** Archive old logs to keep store fast
 
@@ -389,12 +393,14 @@ node --import tsx spike/scripts/populate-store.ts sed
 
 #### "Transition rejected" errors
 
-**Problem:** State machine doesn't allow the transition.
+**Problem:** A spec can only be transitioned to `confirmed` if it has at least
+one cited source and every cited digest matches the file on disk.
 
 **Solution:**
-- Only confirm specs (don't reject) if no successor edges
-- Use "defer" for specs that need more review
-- Implement successor edges for full state machine
+- Fix stale citations/digests first (run the drift check, then update the spec)
+- Leave specs that need more work in the review queue
+- Rejecting is always allowed: the spec moves to `unknown` (the rework pool),
+  and a note with the reason is required
 
 #### "Digest mismatch" errors
 
@@ -439,20 +445,23 @@ const queue = wg_review_queue({
   limit: 5
 })
 
-// Review first spec
+// Review first spec (queue returns id/title/status/confidence only)
 const spec = queue.specs[0]
-console.log(`Reviewing: ${spec.id}`)
+const detail = wg_spec_get({ id: spec.id })
+console.log(`Reviewing: ${spec.title}`)
 console.log(`Confidence: ${spec.confidence}`)
-console.log(`Sources: ${spec.sources.length}`)
+console.log(`Sources: ${detail.sources.length}`)
 
-// Submit decision
-wg_review_submit({
-  root: "spike/runs/phase1/sed/store",
-  id: spec.id,
-  decision: spec.confidence >= 0.8 ? "confirm" : "defer",
-  by: "reviewer@example.com",
-  note: `Auto-reviewed: confidence ${spec.confidence}`
-})
+// Submit decision (leave low-confidence specs in the queue)
+if (spec.confidence >= 0.8) {
+  wg_review_submit({
+    root: "spike/runs/phase1/sed/store",
+    specId: spec.id,
+    decision: "confirm",
+    reviewer: "reviewer@example.com",
+    note: `Auto-reviewed: confidence ${spec.confidence}`
+  })
+}
 ```
 
 ### Example 3: Check Coverage
@@ -464,9 +473,9 @@ const coverage = wg_coverage({
   module: "compile.c"
 })
 
-console.log(`Total functions: ${coverage.total}`)
+console.log(`Total functions: ${coverage.denominator}`)
 console.log(`Covered: ${coverage.covered}`)
-console.log(`Coverage: ${coverage.percentage}%`)
+console.log(`Coverage: ${coverage.covered}/${coverage.denominator}`)
 ```
 
 ### Example 4: Detect and Fix Drift

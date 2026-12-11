@@ -1,5 +1,7 @@
 # Plan: 4d — sed TS Implementation Bulk
 
+> **Status: COMPLETE** — checkbox tracking was only partially maintained (31 of 89 boxes checked); the ledger is the authoritative record. Evidence: `spike/runs/phase4/4d-sed/ledger.json` shows all 12 batches recorded (130 specs confirmed, 0 rejected); T11 testsuite results and T12 mapping audit reports in `implementations/sed/` (`T11-TESTSUITE-RESULTS.md`, `T12-MAPPING-AUDIT.md`).
+
 > **For agentic workers:** Execute using `superpowers:subagent-driven-development` (or `superpowers:executing-plans` for native inline execution). Each task's phase gates are driven by the `skills/wg-implement/SKILL.md` playbook: read confirmed specs → implement citing source → run gates → record ledger with evidence → commit. **Never guess where a spec is wrong or silent — follow the wg-implement failure procedure (under_review + blocked).**
 
 **Goal:** Implement GNU sed 4.10's functional surface in TypeScript (`implementations/sed/`, package `@wagui/sed`) driven by the 203 confirmed specs in `spike/runs/phase1/sed/specs/`, gated by the Phase 4 oracle infrastructure (reference-binary differential tests, official testsuite harness, charlib record/replay corpus).

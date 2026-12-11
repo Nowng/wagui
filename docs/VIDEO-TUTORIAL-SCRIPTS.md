@@ -345,25 +345,24 @@ tail -20 spike/runs/phase1/sed/store/specs/_meta/events.jsonl
 // Step 1: Get review queue
 wg_review_queue({
   root: "spike/runs/phase1/sed/store",
-  status: "under_review",
+  status: ["under_review"],
   limit: 5
 })
 
-// This returns an array of specs with:
-// - id, type, status
-// - confidence, sources
-// - body preview
+// This returns { count, specs } where each spec has:
+// - id, title, status
+// - confidence
 ```
 
 **[06:30 - 08:00] Review a Spec**
 ```typescript
-// Step 2: Review the first spec
+// Step 2: Review the first spec (fetch its node for sources)
 const spec = queue.specs[0]
+const detail = wg_spec_get({ id: spec.id })
 
-console.log(`Reviewing: ${spec.id}`)
+console.log(`Reviewing: ${spec.title}`)
 console.log(`Confidence: ${spec.confidence}`)
-console.log(`Sources: ${spec.sources.length}`)
-console.log(`Body: ${spec.body.substring(0, 100)}...`)
+console.log(`Sources: ${detail.sources.length}`)
 
 // Check citations
 // - Are line numbers correct?
@@ -376,9 +375,9 @@ console.log(`Body: ${spec.body.substring(0, 100)}...`)
 // Step 3: Submit your decision
 wg_review_submit({
   root: "spike/runs/phase1/sed/store",
-  id: spec.id,
-  decision: "confirm",  // or "reject" or "defer"
-  by: "reviewer@example.com",
+  specId: spec.id,
+  decision: "confirm",  // or "reject"
+  reviewer: "reviewer@example.com",
   note: "Citations verified, logic correct, confidence high"
 })
 
@@ -575,10 +574,11 @@ with the spec store programmatically.
 
 We have 16 tools in 4 categories:
 
-1. Review Tools: wg_review_queue, wg_review_submit
-2. Verification Tools: wg_coverage, wg_check_drift, wg_verify_citations
-3. Store Tools: wg_list_specs, wg_get_spec, wg_upsert_spec
-4. Fact Tools: wg_extract_facts, wg_list_facts
+1. Store & Spec Tools: wg_store_open, wg_spec_get, wg_spec_query, wg_spec_search,
+   wg_spec_upsert, wg_spec_transition, wg_spec_link, wg_spec_note
+2. Review Tools: wg_review_queue, wg_review_submit
+3. Verification Tools: wg_coverage, wg_check_drift, wg_verify_citations
+4. Fact & Export Tools: wg_scan, wg_reverse_report, wg_export_dossier
 ```
 
 **[01:00 - 02:00] Review Tools**
@@ -586,14 +586,12 @@ We have 16 tools in 4 categories:
 // wg_review_queue: Fetch specs for review
 wg_review_queue({
   root: "spike/runs/phase1/sed/store",
-  status: "under_review",
-  type: "requirement",  // optional filter
-  limit: 20,
-  sampleRatio: 0.5,     // optional sampling
-  seed: 42              // optional random seed
+  status: ["under_review"],  // optional; defaults to ["under_review"]
+  limit: 20,                 // optional cap
+  sample: 10                 // optional sample size for spot-checks
 })
 
-// Returns array of specs with metadata
+// Returns { count, specs: [{ id, title, status, confidence }] }
 ```
 
 **[02:00 - 03:00] Review Submission**
@@ -601,9 +599,9 @@ wg_review_queue({
 // wg_review_submit: Submit review decision
 wg_review_submit({
   root: "spike/runs/phase1/sed/store",
-  id: "compile.compile-string",
-  decision: "confirm",  // "confirm" | "reject" | "defer"
-  by: "reviewer@example.com",
+  specId: "compile.compile-string",
+  decision: "confirm",  // "confirm" | "reject"
+  reviewer: "reviewer@example.com",
   note: "Verified against source code, all citations correct"
 })
 
@@ -619,18 +617,17 @@ wg_coverage({
 })
 
 // Returns:
-// - total: total functions/macros in module
-// - covered: number covered by specs
-// - percentage: coverage percentage
-// - uncovered: list of uncovered items
+// - denominator: total functions/macros in scope
+// - covered: number cited by specs
+// - gaps: list of uncovered items
+// - byModule: per-module covered/total counts
 ```
 
 **[04:00 - 05:00] Drift Check Tool**
 ```typescript
-// wg_check_drift: Detect drift
+// wg_check_drift: Detect drift (the store knows its own source root)
 wg_check_drift({
-  root: "spike/runs/phase1/sed/store",
-  sourceRoot: "spike/targets/sed"
+  root: "spike/runs/phase1/sed/store"
 })
 
 // Returns drift report with:
@@ -647,45 +644,56 @@ wg_verify_citations({
 })
 
 // Returns verification report:
-// - total: total citations
-// - verified: count verified
-// - failed: count failed
-// - details: per-citation results
+// - verdicts: per-spec verification results
+// - passRate: { passed, total, rate }
 ```
 
-**[06:00 - 07:00] Store Tools**
+**[06:00 - 07:00] Store & Spec Tools**
 ```typescript
-// wg_list_specs: List all specs
-wg_list_specs({
+// wg_store_open: Open (or reuse) a store; makes it current for the spec tools
+wg_store_open({
   root: "spike/runs/phase1/sed/store",
-  type: "requirement",  // optional
-  status: "confirmed"   // optional
+  sourceRoot: "spike/targets/sed"  // optional on reopen
 })
 
-// wg_get_spec: Get spec by ID
-wg_get_spec({
-  root: "spike/runs/phase1/sed/store",
+// wg_spec_query: Query specs by status/type/nature
+wg_spec_query({
+  type: ["requirement"],   // optional
+  status: ["confirmed"]    // optional
+})
+
+// wg_spec_get: Get spec by ID (after wg_store_open)
+wg_spec_get({
   id: "compile.compile-string"
 })
 
-// wg_upsert_spec: Create or update spec
-wg_upsert_spec({
-  root: "spike/runs/phase1/sed/store",
-  spec: { /* spec object */ }
+// wg_spec_upsert: Create or update spec
+wg_spec_upsert({
+  node: { /* spec node object */ },
+  body: "optional markdown body",
+  by: "reviewer@example.com"
 })
 ```
 
-**[07:00 - 08:00] Fact Tools**
+**[07:00 - 08:00] Fact & Export Tools**
 ```typescript
-// wg_extract_facts: Extract facts from source code
-wg_extract_facts({
-  sourceRoot: "spike/targets/sed",
-  language: "c"
+// wg_scan: Scan a repository for facts and write facts/facts.json
+wg_scan({
+  root: "spike/targets/sed",
+  incremental: true
+})
+// tree-sitter by default; pass command/args to use an external extractor
+
+// wg_reverse_report: Spec counts + citation pass rate
+wg_reverse_report({
+  root: "spike/runs/phase1/sed/store"
 })
 
-// wg_list_facts: List extracted facts
-wg_list_facts({
-  factsPath: "spike/runs/phase1/sed/facts/facts.json"
+// wg_export_dossier: Render store as markdown + HTML dossier
+wg_export_dossier({
+  storeRoot: "spike/runs/phase1/sed/store",
+  outDir: "spike/runs/phase1/sed/dossier",
+  format: "both"  // "md" | "html" | "both"
 })
 ```
 
@@ -698,7 +706,7 @@ const coverage = wg_coverage({
   root: "spike/runs/phase1/sed/store",
   module: "compile.c"
 })
-console.log(`Coverage: ${coverage.percentage}%`)
+console.log(`Coverage: ${coverage.covered}/${coverage.denominator}`)
 
 // 2. Get review queue
 const queue = wg_review_queue({
@@ -708,19 +716,19 @@ const queue = wg_review_queue({
 
 // 3. Review and submit decisions
 for (const spec of queue.specs) {
+  if (spec.confidence < 0.8) continue;  // leave low-confidence specs in the queue
   wg_review_submit({
     root: "spike/runs/phase1/sed/store",
-    id: spec.id,
-    decision: spec.confidence >= 0.8 ? "confirm" : "defer",
-    by: "automated-reviewer",
+    specId: spec.id,
+    decision: "confirm",
+    reviewer: "automated-reviewer",
     note: `Auto-reviewed: confidence ${spec.confidence}`
   })
 }
 
-// 4. Check for drift
+// 4. Check for drift (the store knows its own source root)
 const drift = wg_check_drift({
-  root: "spike/runs/phase1/sed/store",
-  sourceRoot: "spike/targets/sed"
+  root: "spike/runs/phase1/sed/store"
 })
 console.log(`Drift: ${drift.drift.length} specs`)
 ```
@@ -732,8 +740,7 @@ console.log(`Drift: ${drift.drift.length} specs`)
 // Example: Weekly drift check
 async function weeklyDriftCheck() {
   const drift = await wg_check_drift({
-    root: "spike/runs/phase1/sed/store",
-    sourceRoot: "spike/targets/sed"
+    root: "spike/runs/phase1/sed/store"
   })
   
   if (drift.drift.length > 0) {
@@ -759,7 +766,7 @@ async function generateCoverageReport() {
 When using MCP tools:
 
 1. Always specify the root path correctly
-2. Use sampling for large stores (sampleRatio)
+2. Use sampling for large stores (sample: 20)
 3. Add notes to review decisions
 4. Verify citations before confirming
 5. Run drift checks regularly

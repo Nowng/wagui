@@ -1,5 +1,7 @@
 # Phase 3a-1: Orchestrated Reverse Run (wg_reverse_run) Implementation Plan
 
+> **Status: COMPLETE** — executed without per-step checkbox tracking; boxes below were never checked during execution. Evidence: orchestrator playbook shipped as `skills/wg-reverse-run/SKILL.md` and first exercised by the 3a-2 curl portability run.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Script the mechanical half of a reverse-engineering run (mining plan, batch gate, pre-screen report, citation verify, close-out, resume ledger) so an agent session only does semantic work and the human only makes batch decisions.

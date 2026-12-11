@@ -1,5 +1,7 @@
 # Wagui Phase 1 MVP Implementation Plan (Store + MCP Server + wg-reverse Skill)
 
+> **Status: COMPLETE** — executed without per-step checkbox tracking; boxes below were never checked during execution. Evidence: store + MCP server + wg-reverse skill shipped; 336 specs with 397/397 citations verified (see `README.md` project statistics).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (or superpowers:subagent-driven-development) to work through this plan. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build the three-state spec store (files + SQLite index + event log), the MCP server exposing 11 `wg_` tools, and the `wg-reverse` skill, then prove the Phase 1 exit criteria: ≥ 200 classified items on the GNU sed core subset with 100% mechanically verified citations, and the whole cJSON project completed in one session with no state loss on interrupted reruns.

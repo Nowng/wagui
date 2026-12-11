@@ -1,5 +1,7 @@
 # Phase 5.5: Perl Grammar — Blocked
 
+> **RESOLVED (2026-12-11):** Perl shipped as the 13th language (commit `09f1215`) via ESM grammar preload (`ESM_GRAMMAR_IDS` + top-level-await preload, golden-master tested with 7 facts). This document is kept as a historical record of the blocker and its analysis.
+
 ## Status
 Perl grammar support was attempted but blocked by tree-sitter-perl runtime issues.
 

@@ -1,5 +1,7 @@
 # Phase 3a-2: GNU curl lib/ Portability Proof — Implementation Plan
 
+> **Status: COMPLETE** — executed without per-step checkbox tracking; boxes below were never checked during execution. Evidence: curl portability proof run recorded — 373 specs confirmed, drift clean (see `README.md` Phase 3 section and `spike/runs/phase3/curl/`).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. This is an **execution-only** plan: it drives the Phase 3a-1 orchestrator CLIs against a new target; it changes no code under `packages/`.
 
 **Goal:** Prove the reverse-engineering pipeline portability on a real-world, modular, heavily-preprocessor-laden C library by mining a GNU curl `lib/` subset to ≥ 200 cited function/macro facts, at citation fidelity 1.0 and clean drift, ending in a committed verify-log.

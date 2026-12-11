@@ -59,16 +59,16 @@ cat <report-file> | jq '.decisions[0:5]'
 // Get review queue
 wg_review_queue({
   root: "spike/runs/phase1/sed/store",
-  status: "under_review",
+  status: ["under_review"],
   limit: 10
 })
 
 // Submit decision
 wg_review_submit({
   root: "spike/runs/phase1/sed/store",
-  id: "compile.compile-string",
-  decision: "confirm",  // "confirm" | "reject" | "defer"
-  by: "reviewer@example.com",
+  specId: "compile.compile-string",
+  decision: "confirm",  // "confirm" | "reject"
+  reviewer: "reviewer@example.com",
   note: "Citations verified"
 })
 ```
@@ -114,22 +114,34 @@ npx tsx packages/core/scripts/wg-check-drift.ts ...
 ### Review Tools
 | Tool | Purpose | Key Params |
 |------|---------|------------|
-| `wg_review_queue` | Fetch specs for review | root, status, limit, sampleRatio |
-| `wg_review_submit` | Submit review decision | root, id, decision, by, note |
+| `wg_review_queue` | Fetch specs for review | root, status, limit, sample |
+| `wg_review_submit` | Submit review decision | root, specId, decision, reviewer, note |
 
 ### Verification Tools
 | Tool | Purpose | Key Params |
 |------|---------|------------|
-| `wg_coverage` | Check spec coverage | root, module |
-| `wg_check_drift` | Detect code-spec drift | root, sourceRoot |
-| `wg_verify_citations` | Verify spec citations | root |
+| `wg_coverage` | Check spec coverage | root, module, kind, factsPath |
+| `wg_check_drift` | Detect code-spec drift | root, factsPath |
+| `wg_verify_citations` | Verify spec citations | root, sample, ids |
 
-### Store Tools
+### Store & Spec Tools
 | Tool | Purpose | Key Params |
 |------|---------|------------|
-| `wg_list_specs` | List all specs | root, type, status |
-| `wg_get_spec` | Get spec by ID | root, id |
-| `wg_upsert_spec` | Create/update spec | root, spec |
+| `wg_store_open` | Open/reuse a SpecStore | root, sourceRoot |
+| `wg_spec_get` | Get spec by ID | id |
+| `wg_spec_query` | Query specs by status/type/nature | status, type, nature, missingEvidence |
+| `wg_spec_search` | Full-text search over specs | query, limit |
+| `wg_spec_upsert` | Create/update spec node | node, body, by, note |
+| `wg_spec_transition` | Transition spec state | id, to, by, note |
+| `wg_spec_link` | Add/remove typed edge | id, edge, type, to, remove |
+| `wg_spec_note` | Append review note | id, by, note |
+
+### Fact & Export Tools
+| Tool | Purpose | Key Params |
+|------|---------|------------|
+| `wg_scan` | Scan repo for facts | root, incremental, outPath, name, languages, command, args |
+| `wg_reverse_report` | Spec counts + citation pass rate | root |
+| `wg_export_dossier` | Export markdown + HTML dossier | storeRoot, outDir, format, generatedAt |
 
 ## 📊 Common Commands
 
@@ -178,7 +190,7 @@ cd packages/mcp && pnpm test
 |---------|----------|
 | "Cannot find module" | `pnpm install && pnpm -r build` |
 | "Store not found" | Run `populate-store.ts` first |
-| "Transition rejected" | Use "defer" instead of "reject" |
+| "Transition rejected" | A spec can only be confirmed if every cited source is verified — fix stale citations first |
 | "Digest mismatch" | Run drift check and update specs |
 | "Tests failing" | Check Node.js version (need 22+) |
 
@@ -208,7 +220,7 @@ spike/runs/phase1/<project>/
 
 ### Review Sessions
 - ✅ Start with small batches (10-20 specs)
-- ✅ Use sampling for large stores (sampleRatio: 0.1-0.5)
+- ✅ Use sampling for large stores (sample: 20)
 - ✅ Document your reviews with notes
 - ✅ Verify citations before confirming
 

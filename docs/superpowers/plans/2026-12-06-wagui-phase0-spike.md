@@ -1,5 +1,7 @@
 # wagui Phase 0 — Spike Implementation Plan
 
+> **Status: COMPLETE** — executed without per-step checkbox tracking; boxes below were never checked during execution. Evidence: spike artifacts under `spike/` and the recorded outcome in `ARCHIVE-SUMMARY.md` (extraction → EARS candidates → citation verification, exit criteria met).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (native) or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax.
 
 **Goal:** Validate the wagui core hypothesis with minimal deterministic code: tree-sitter facts extraction → EARS spec candidates (produced by the host model) → mechanical citation verification with pass rate ≥ 90%. Measure per-module extraction time and approximate token cost to calibrate the Phase 1 budget model.

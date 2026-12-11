@@ -1,5 +1,7 @@
 # Phase 2 — Collaborative review + coverage/drift gates Implementation Plan
 
+> **Status: COMPLETE** — executed without per-step checkbox tracking; boxes below were never checked during execution. Evidence: review queue/decision workflow, coverage and drift gates shipped in `packages/core` (see `ARCHIVE-SUMMARY.md`).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make spec review a first-class workflow (wg-spec skill + pre-screen reports + committed stores) and add the mechanical coverage and drift gates.
