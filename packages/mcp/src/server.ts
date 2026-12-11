@@ -474,8 +474,11 @@ export function createWaguiServer(): McpServer {
     "wg_review_submit",
     {
       description:
-        "Submit a review decision for a spec. Accepts 'confirm' or 'reject' actions. " +
-        "Updates spec status and appends a review event to the audit log.",
+        "Submit a review decision for a spec. 'confirm' transitions the spec to " +
+        "'confirmed' (gated: all cited sources must exist on disk with a matching " +
+        "digest). 'reject' transitions the spec to 'unknown' (the rework pool) and " +
+        "requires a note with the reason. The decision is recorded as a review " +
+        "event in the audit log.",
       inputSchema: {
         root: z.string().min(1),
         specId: z.string().min(1),
@@ -489,27 +492,19 @@ export function createWaguiServer(): McpServer {
         const store = openStore(args.root);
         const node = store.get(args.specId);
         if (!node) throw new SpecStoreError(`spec not found: ${args.specId}`, "not_found");
-        
-        // Determine new status based on decision
-        const newStatus = args.decision === "confirm" ? "confirmed" : "rejected";
-        
-        // Transition spec status
-        store.transition(args.specId, newStatus);
-        
-        // Append review event
-        const updatedNode = store.get(args.specId);
-        if (!updatedNode) throw new SpecStoreError("failed to reload spec after transition", "internal");
-        
-        updatedNode.review.push({
-          at: new Date().toISOString(),
+
+        if (args.decision === "reject" && !args.note) {
+          throw new SpecStoreError("reject requires a note with the reason", "invalid");
+        }
+
+        // confirm -> confirmed (store.transition enforces the verified-source gate);
+        // reject -> unknown (rework pool), never a silent delete.
+        const newStatus = args.decision === "confirm" ? "confirmed" : "unknown";
+        store.transition(args.specId, newStatus, {
           by: args.reviewer,
-          action: args.decision,
-          ...(args.note !== undefined ? { note: args.note } : {}),
+          note: args.note ?? `review ${args.decision}`,
         });
-        
-        // Save updated node
-        store.upsert(updatedNode);
-        
+
         return text({
           ok: true,
           specId: args.specId,

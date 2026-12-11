@@ -362,6 +362,13 @@ describe("wg_scan with external extractor", () => {
 describe("wg_review_queue and wg_review_submit", () => {
   const reviewRoot = mkdtempSync(join(tmpdir(), "wagui-mcp-review-"));
   writeFileSync(join(reviewRoot, "sample.c"), "int sample_func(void) { return 1; }\n");
+  const reviewSource = () => ({
+    path: "sample.c",
+    startLine: 1,
+    endLine: 1,
+    digest: computeDigest(join(reviewRoot, "sample.c"), 1, 1),
+    certainty: "static" as const,
+  });
 
   beforeAll(async () => {
     await call("wg_store_open", { root: reviewRoot });
@@ -377,7 +384,7 @@ describe("wg_review_queue and wg_review_submit", () => {
         origin: "explicit",
         confidence: 0.8,
         title: "Test requirement 1",
-        sources: [],
+        sources: [reviewSource()],
         edges: [],
         review: [],
       },
@@ -394,7 +401,7 @@ describe("wg_review_queue and wg_review_submit", () => {
         origin: "explicit",
         confidence: 0.9,
         title: "Test requirement 2",
-        sources: [],
+        sources: [reviewSource()],
         edges: [],
         review: [],
       },
@@ -411,7 +418,7 @@ describe("wg_review_queue and wg_review_submit", () => {
         origin: "explicit",
         confidence: 0.95,
         title: "Test requirement 3",
-        sources: [],
+        sources: [reviewSource()],
         edges: [],
         review: [],
       },
@@ -447,30 +454,43 @@ describe("wg_review_queue and wg_review_submit", () => {
     });
     expect(res.ok).toBe(true);
     expect(res.newStatus).toBe("confirmed");
-    
-    // Verify status changed
+
+    // Verify status changed and the decision was recorded in the audit log
     const node = await callJson("wg_spec_get", { id: "review.test1" });
     expect(node.status).toBe("confirmed");
-    expect(node.review).toHaveLength(1);
-    expect(node.review[0].action).toBe("confirm");
-    expect(node.review[0].by).toBe("test-agent");
+    expect(node.review).toHaveLength(2);
+    expect(node.review[1].action).toBe("transition");
+    expect(node.review[1].by).toBe("test-agent");
+    expect(node.review[1].note).toBe("Looks good");
   });
 
-  it("wg_review_submit rejects a spec", async () => {
+  it("wg_review_submit rejects a spec into the rework pool", async () => {
     const res = await callJson("wg_review_submit", {
       root: reviewRoot,
       specId: "review.test2",
       decision: "reject",
       reviewer: "test-agent",
+      note: "Citation points at the wrong function",
     });
     expect(res.ok).toBe(true);
-    expect(res.newStatus).toBe("rejected");
-    
-    // Verify status changed
+    expect(res.newStatus).toBe("unknown");
+
+    // Verify status changed and the decision was recorded in the audit log
     const node = await callJson("wg_spec_get", { id: "review.test2" });
-    expect(node.status).toBe("rejected");
-    expect(node.review).toHaveLength(1);
-    expect(node.review[0].action).toBe("reject");
+    expect(node.status).toBe("unknown");
+    expect(node.review).toHaveLength(2);
+    expect(node.review[1].action).toBe("transition");
+    expect(node.review[1].by).toBe("test-agent");
+  });
+
+  it("wg_review_submit requires a note when rejecting", async () => {
+    const res = await call("wg_review_submit", {
+      root: reviewRoot,
+      specId: "review.test2",
+      decision: "reject",
+    });
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain("requires a note");
   });
 
   it("wg_review_submit fails on unknown spec", async () => {
