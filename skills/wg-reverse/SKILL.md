@@ -5,7 +5,7 @@ description: Reverse-engineer a code repository into a wagui spec store — scan
 
 # wg-reverse
 
-Pipeline for turning a repository into verified spec nodes via the wagui MCP server (11 `wg_` tools).
+Pipeline for turning a repository into verified spec nodes via the wagui MCP server (16 `wg_` tools).
 
 ## Playbook
 

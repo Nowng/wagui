@@ -34,4 +34,5 @@ No `wg_*` tools exist yet — they land in Phase 1+.
 - Never invent digests, line ranges, or file paths.
 - Keep candidates whose sources are unknown (`sources: []`) — unknown
   discipline matters more than a clean pass rate.
-- Reference rounds live under `spike/runs/<date>/<target>/`.
+- Reference rounds live under `<cwd>/spike/runs/<date>/<target>/` — the working directory where the agent was started, never inside the wagui package.
+- All generated artifacts (facts, candidates, run rounds) stay under the current working directory; `spike/scripts/...` commands run from the wagui package root and take absolute paths as arguments.

@@ -11,7 +11,7 @@ Playbook for spec-driven implementation with a deterministic oracle as the gate.
 
 Before the first phase:
 
-1. **Run directory** — a fresh directory for this implementation run (gate reports, ledger, harness output). Keep it inside the repo run area so artifacts are committable.
+1. **Run directory** — a fresh directory for this implementation run (gate reports, ledger, harness output), created under the current working directory (the repo being worked on). Keep it inside the repo run area so artifacts are committable; never write artifacts outside the cwd.
 2. **Store path** — the spec store root holding the phase's `confirmed` specs (e.g. `spike/runs/phase1/sed/specs`). Open it through the store API/MCP tools, never by editing files.
 3. **Phase list** — the ordered phases from the execution plan, each mapped to the store specs it consumes (query by module/impl grouping).
 4. **Reference binary built** — run `implementations/sed/tools/build-reference.sh`; the oracle binary is the ground truth for every gate. Never modify the reference source tree.
@@ -19,7 +19,7 @@ Before the first phase:
 
 ## Playbook
 
-1. **Phase start.** Record the phase in the ledger (`packages/core/src/run/ledger.ts` API — `initLedger` / `loadLedger` / `recordBatch`; CLI precedent `spike/scripts/checkpoint.ts`). List the confirmed specs the phase consumes via the store query tools; read them fully before writing code.
+1. **Phase start.** Record the phase in the ledger (wagui package's `packages/core/src/run/ledger.ts` API — `initLedger` / `loadLedger` / `recordBatch`; CLI precedent `spike/scripts/checkpoint.ts`; the ledger itself is written under the cwd). List the confirmed specs the phase consumes via the store query tools; read them fully before writing code.
 
 2. **Implement.** Write code against the specs. When a spec is ambiguous, re-read the cited source (the store's `sources` carry `path`/`startLine`/`endLine`); when the spec is *wrong or silent*, stop and follow the failure procedure below — do not guess into the implementation.
 
@@ -48,3 +48,4 @@ Before the first phase:
 - Blocked phases stay blocked until a human resolves the `under_review` items through the store; do not resume a blocked phase on your own judgment.
 - Surface tool/script errors verbatim; do not retry by writing files around the store or the ledger.
 - Commit run artifacts (reports, ledger) so decisions and gate evidence are diffable in git.
+- All generated artifacts (run directories, gate reports, ledger, harness output) live under the current working directory where the agent was started — never outside it (e.g. never inside the wagui package). `spike/scripts/...` and `packages/core/...` references point into the wagui package; pass absolute paths for outputs.

@@ -18,7 +18,7 @@ with a checkpoint ledger and hard gates between steps.
    Default batch size 40 — never raise above 40 without the owner saying so.
    The plan is deterministic: the same (store, facts) always yields the same
    batches, so a resumed run never re-mines decided items.
-3. **Ledger** `tsx spike/scripts/checkpoint.ts init <.wagui/checkpoints/<runId>> --run-id <runId> --target <name> --source-root <p> --store-root <p> --plan <plan.json>`.
+3. **Ledger** `tsx spike/scripts/checkpoint.ts init <cwd>/.wagui/checkpoints/<runId> --run-id <runId> --target <name> --source-root <p> --store-root <p> --plan <plan.json>`.
    If `init` throws `ledger exists: <dir>`, the run is a RESUME:
    `checkpoint.ts status <dir>` → continue at the first batch with
    `decided: "pending"`. Never re-mine batches already recorded.
@@ -45,7 +45,7 @@ with a checkpoint ledger and hard gates between steps.
    g. Record: `tsx spike/scripts/checkpoint.ts record <dir> --index <N> --mined <k> --verified true --decided confirmed|rejected --note "..."`.
 5. **Close** (after the last batch):
    `tsx spike/scripts/close-run.ts <storeRoot> <sourceRoot> --sample 20 --seed <runId>`
-   → append its markdown to `spike/runs/review/<target>-session-N.md`; then
+   → append its markdown to `<cwd>/spike/runs/review/<target>-session-N.md`; then
    commit specs + report + log.
 6. **Budget visibility**: `checkpoint.ts status` after every batch; surface
    totals to the owner when asked or when a run exceeds ~10 batches without a
@@ -63,3 +63,4 @@ Iron rules (spec §6/§8):
 - Digests are never invented, only backfilled from facts.
 - Batch cap: ≤ 40 items per mining batch (agent output-limit lesson).
 - Surface tool errors verbatim; never write files around the store.
+- All generated artifacts (reports, ledger dirs, run dirs) live under the current working directory where the agent was started (`<cwd>`), never outside it (e.g. never inside the wagui package). `spike/scripts/...` commands run from the wagui package root and take absolute paths as arguments.

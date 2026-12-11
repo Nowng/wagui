@@ -1,7 +1,25 @@
-# Phase 2 Implementation Progress
+# wagui TODO — Project Closed
 
-**Status**: T2 COMPLETE, STARTING T3  
-**Started**: 2026-12-09 17:38  
+**Status:** ✅ ALL WORK COMPLETE (2026-12-11) — this file previously tracked Phase 2 progress; it is kept as a historical record below.
+
+## Final State
+
+- **Plans:** all 11 implementation plans in `docs/superpowers/plans/` complete (phase0, phase1, phase2, 3a-1, 3a-2, 3a-3, 3b, 4a-4c, 4d, verilog-support, perl-support). Completion banners added to the 7 plans that ran without checkbox tracking.
+- **Languages:** 13 (C, C++, JavaScript, TypeScript, Python, Go, Java, Rust, Bash, PHP, Ruby, Verilog/SystemVerilog, Perl).
+- **Tests:** 436 passing (core 159, mcp 23, sed implementation 254).
+- **Docs:** README.md / ARCHIVE-SUMMARY.md / PROJECT-SUMMARY.md refreshed after the perl plan (commit `b949fc5`); skills/ checked clean.
+- **MCP install:** `~/.pi/agent/mcp.json` runs `packages/mcp/dist/index.js` from this repo — rebuilt and smoke-tested; no reinstall needed.
+
+## Open Items
+
+None. (Historical Phase 2 items T4/T5 listed in the archived section below were completed during Phase 2 — see `ARCHIVE-SUMMARY.md`.)
+
+---
+
+# Historical: Phase 2 Progress Snapshot (2026-12-09, superseded)
+
+**Status**: T2 COMPLETE, STARTING T3
+**Started**: 2026-12-09 17:38
 **Plan**: `docs/superpowers/plans/2026-12-06-wagui-phase2-collab-review.md`
 
 ## Exit Criteria
@@ -56,8 +74,8 @@ Tests passing:
 
 ### ⏸️ T4: Live review session on sed (READY, EXECUTION PENDING)
 
-**Status:** Infrastructure complete, execution pending  
-**Blockers:** None  
+**Status:** Infrastructure complete, execution pending
+**Blockers:** None
 **Execution Guide:** `docs/phase2-t4-execution-guide.md`
 
 **What's Ready:**

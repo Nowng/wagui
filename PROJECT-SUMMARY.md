@@ -340,3 +340,13 @@ The infrastructure is proven operational and ready for:
 
 **Prepared by:** pi (AI agent)  
 **Date:** 2026-12-09
+
+---
+
+## Addendum (2026-12-11)
+
+Post-archive updates supersede the statistics above:
+
+- **Languages supported:** 13 (Verilog/SystemVerilog and Perl both added 2026-12-11; Perl unblocked via ESM top-level-await grammar preload)
+- **Tests:** 436 passing (core 159, mcp 23, sed implementation 254)
+- **Plans:** all 11 implementation plans in `docs/superpowers/plans/` complete

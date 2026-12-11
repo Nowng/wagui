@@ -255,6 +255,9 @@ importers:
       tree-sitter-rust:
         specifier: ^0.24.0
         version: 0.24.0(tree-sitter@0.25.1)
+      tree-sitter-systemverilog:
+        specifier: ^0.5.0
+        version: 0.5.0(tree-sitter@0.25.1)
       tree-sitter-typescript:
         specifier: ^0.23
         version: 0.23.2(tree-sitter@0.25.1)
@@ -1342,6 +1345,14 @@ packages:
       tree-sitter:
         optional: true
 
+  tree-sitter-systemverilog@0.5.0:
+    resolution: {integrity: sha512-kuBNBIVZiLHWew8RGc+nTAZHvtd4i6CO/qSPKS3UyGdknsX+R9bdKEPpD6h7ojCUAaDSRMw6jY2tAJNDuk4vgw==}
+    peerDependencies:
+      tree-sitter: ^0.25.0
+    peerDependenciesMeta:
+      tree-sitter:
+        optional: true
+
   tree-sitter-typescript@0.23.2:
     resolution: {integrity: sha512-e04JUUKxTT53/x3Uq1zIL45DoYKVfHH4CZqwgZhPg5qYROl5nQjV+85ruFzFGZxu+QeFVbRTPDRnqL9UbU4VeA==}
     peerDependencies:
@@ -2367,6 +2378,13 @@ snapshots:
       tree-sitter: 0.25.1
 
   tree-sitter-rust@0.24.0(tree-sitter@0.25.1):
+    dependencies:
+      node-addon-api: 8.9.2
+      node-gyp-build: 4.8.4
+    optionalDependencies:
+      tree-sitter: 0.25.1
+
+  tree-sitter-systemverilog@0.5.0(tree-sitter@0.25.1):
     dependencies:
       node-addon-api: 8.9.2
       node-gyp-build: 4.8.4

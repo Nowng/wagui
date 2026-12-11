@@ -184,6 +184,13 @@ The wagui project has successfully delivered a production-ready specification ma
 
 **The project is now archived and ready for use.**
 
+## Post-Archive Addendum (2026-12-11)
+
+- **Verilog/SystemVerilog support added** — 12th language: tree-sitter-systemverilog grammar, golden-master tested, smoke-verified on 5 real repositories.
+- **Perl support added** — 13th language: tree-sitter-perl grammar preloaded via ESM top-level await (resolves the earlier binding issue), golden-master tested (7 facts), smoke-verified.
+- **Test suite:** 436 passing (core 159, mcp 23, sed implementation 254).
+- **Plans:** all 11 implementation plans in `docs/superpowers/plans/` are complete (phases 0–5, 3a-1/3a-2/3a-3/3b, 4a-4c, 4d, verilog-support, perl-support).
+
 ---
 
 **Archived by:** pi (AI agent)  

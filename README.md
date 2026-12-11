@@ -21,7 +21,7 @@ wagui helps you:
 
 ## ✨ Key Features
 
-- ✅ **Multi-language support:** 10 languages (C, C++, Rust, Python, Go, Java, JavaScript, TypeScript, PHP, Ruby, Bash)
+- ✅ **Multi-language support:** 13 languages (C, C++, Rust, Python, Go, Java, JavaScript, TypeScript, PHP, Ruby, Bash, Verilog/SystemVerilog, Perl)
 - ✅ **Spec store:** SQLite index + Markdown storage for human readability
 - ✅ **Citation verification:** 100% verification with SHA256 digests
 - ✅ **Review system:** Automated and manual review workflows
@@ -34,9 +34,9 @@ wagui helps you:
 
 - **Specs created:** 336 (203 GNU sed + 133 cJSON)
 - **Citations verified:** 397/397 (100%)
-- **Languages supported:** 10
+- **Languages supported:** 13
 - **MCP tools:** 16
-- **Tests:** 155 total (154 passing)
+- **Tests:** 436 passing (core 159, mcp 23, sed implementation 254)
 - **Documentation:** 12+ comprehensive documents
 
 ## 🚀 Quick Start
@@ -50,7 +50,7 @@ wagui helps you:
 
 ```bash
 # Clone the repository
-git clone [<repository-url>](https://github.com/Nowng/wagui.git)
+git clone https://github.com/Nowng/wagui.git
 cd wagui
 
 # Install dependencies
@@ -59,6 +59,29 @@ pnpm install
 # Build all packages
 pnpm -r build
 ```
+
+### Install into pi
+
+The repo doubles as a pi package: one `pi install` gives you the `wg-*` skills **and** the wagui MCP server (16 `wg_*` tools, registered by `extensions/wagui/index.ts`). Build first — the extension registers `packages/mcp/dist/index.js` — then install from the repository root:
+
+```bash
+pnpm install && pnpm -r build   # required before pi install
+pi install .
+```
+
+Verify in a **new** pi session (sessions started before the install won't see it):
+
+- `pi list` shows the wagui package among the loaded sources
+- the skills `wg-spec`, `wg-spike`, `wg-implement`, `wg-reverse`, `wg-reverse-run` appear in the session
+- the MCP tools are reachable (ask the agent to call a wagui tool, e.g. `wg_reverse_report`)
+
+**Canonical registration:** on pi versions with `pi.registerMcpServer` (e.g. pi-rust), the extension above is the only MCP setup you need. On versions without that API the extension prints a warning and you register the server manually instead:
+
+```bash
+pi mcp add wagui -- node "$PWD/packages/mcp/dist/index.js"
+```
+
+Don't do both: the extension and `pi mcp add` register the same server name ("wagui").
 
 ### Basic Usage
 
@@ -89,6 +112,8 @@ npx tsx packages/core/scripts/wg-check-drift.ts \
 - **[Project Summary](PROJECT-SUMMARY.md)** - Comprehensive overview of the entire project
 - **[Phase 1 Report](spike/REPORT-phase1.md)** - Spec store foundation acceptance report
 - **[Phase 2 Report](spike/REPORT-phase2.md)** - Review infrastructure acceptance report
+- **[Phase 3 Report](spike/REPORT-phase3.md)** - Multi-language extraction & delivery acceptance report
+- **[Phase 4 Completion](PHASE4-COMPLETION.md)** - GNU sed TypeScript reimplementation summary
 
 ### API & Skills
 
@@ -114,6 +139,8 @@ wagui/
 │   ├── targets/        # Source code (sed, cJSON)
 │   ├── runs/           # Spec store and batches
 │   └── scripts/        # Utility scripts
+├── implementations/
+│   └── sed/            # GNU sed TypeScript reimplementation (Phase 4)
 └── docs/               # Documentation
 ```
 
@@ -143,31 +170,31 @@ Spec-Code Alignment
 
 wagui provides 16 MCP tools for AI agent integration:
 
+### Store & Spec Tools
+- `wg_store_open` - Open (or reuse) a SpecStore at a root and make it current for the spec tools
+- `wg_spec_get` - Get one spec node by id from the current store
+- `wg_spec_query` - Query spec nodes by status/type/nature or missing evidence
+- `wg_spec_search` - Full-text (or substring fallback) search over spec nodes
+- `wg_spec_upsert` - Create or update a spec node; idempotent per id, lifecycle gates enforced
+- `wg_spec_transition` - Transition a spec node through the lifecycle state machine
+- `wg_spec_link` - Add (or remove) a typed edge from one spec node to another
+- `wg_spec_note` - Append a review note to a spec node
+
 ### Review Tools
-- `wg_review_queue` - Fetch specs for review with filtering and sampling
-- `wg_review_submit` - Submit review decisions and update state
+- `wg_review_queue` - List specs in the review queue, filtered by status, with optional sampling
+- `wg_review_submit` - Submit a review decision ('confirm' or 'reject'); updates status and audit log
 
-### Verification Tools
-- `wg_coverage` - Check spec coverage for modules
-- `wg_check_drift` - Detect drift between specs and source code
-- `wg_verify_citations` - Verify all spec citations
+### Verification & Drift Tools
+- `wg_verify_citations` - Verify spec sources against their files; returns verdicts and pass rate
+- `wg_check_drift` - Compare spec source digests against current code; reports changed/moved/missing drift
+- `wg_coverage` - Report which function/macro/class facts no spec cites yet
 
-### Store Tools
-- `wg_list_specs` - List specs with optional filters
-- `wg_get_spec` - Get spec by ID
-- `wg_upsert_spec` - Create or update specs
+### Fact & Export Tools
+- `wg_scan` - Scan a repository for facts and write facts/facts.json (tree-sitter or external extractor)
+- `wg_reverse_report` - Report spec counts, unknown ids, and citation pass rate for a store root
+- `wg_export_dossier` - Render a spec store into markdown modules (dossier/) and a self-contained HTML report
 
-### Fact Tools
-- `wg_extract_facts` - Extract facts from source code
-- `wg_list_facts` - List extracted facts
-
-### Other Tools
-- `wg_search_specs` - Search specs by text
-- `wg_export_specs` - Export specs to JSON
-- `wg_import_specs` - Import specs from JSON
-- ... and more
-
-See [MCP Tools Documentation](packages/mcp/README.md) for complete reference.
+See `packages/mcp/src/server.ts` for the complete tool reference.
 
 ## 📖 Usage Examples
 
@@ -190,16 +217,16 @@ cat spike/runs/phase1/sed/store/specs/_meta/review-session-*.json | jq '.decisio
 // Get review queue
 const queue = wg_review_queue({
   root: "spike/runs/phase1/sed/store",
-  status: "under_review",
+  status: ["under_review"],
   limit: 10
 })
 
 // Review and submit decision
 wg_review_submit({
   root: "spike/runs/phase1/sed/store",
-  id: "compile.compile-string",
-  decision: "confirm",
-  by: "reviewer@example.com",
+  specId: "compile.compile-string",
+  decision: "confirm", // "confirm" | "reject"
+  reviewer: "reviewer@example.com",
   note: "Citations verified, logic correct"
 })
 ```
@@ -212,12 +239,11 @@ const coverage = wg_coverage({
   root: "spike/runs/phase1/sed/store",
   module: "compile.c"
 })
-console.log(`Coverage: ${coverage.percentage}%`)
+console.log(`Coverage: ${coverage.covered}/${coverage.denominator}`)
 
-// Check for drift
+// Check for drift (the store already knows its source root)
 const drift = wg_check_drift({
-  root: "spike/runs/phase1/sed/store",
-  sourceRoot: "spike/targets/sed"
+  root: "spike/runs/phase1/sed/store"
 })
 console.log(`Drift: ${drift.drift.length} specs`)
 ```
@@ -233,12 +259,16 @@ cd packages/core && pnpm test
 
 # Run MCP package tests only
 cd packages/mcp && pnpm test
+
+# Run sed implementation tests only
+cd implementations/sed && pnpm test
 ```
 
 **Test Results:**
-- Core: 88/88 passing
-- MCP: 13/13 passing
-- Total: 155 tests (154 passing)
+- Core: 159/159 passing
+- MCP: 23/23 passing
+- sed implementation: 254/254 passing
+- Total: 436 tests, all passing
 
 ## 📊 Performance
 
@@ -295,12 +325,26 @@ See [Video Tutorial Scripts](docs/VIDEO-TUTORIAL-SCRIPTS.md) for complete script
   - Live review session executed
   - Drift detection demonstrated
 
+- **Phase 3:** Multi-language extraction & delivery
+  - 3a-1: reverse-engineering orchestrator (checkpoint ledger, citation gate, pre-screen, close-run CLI)
+  - 3a-2: curl portability proof run (373 specs confirmed, drift clean)
+  - 3a-3: Python extractor protocol proof (tabulate)
+  - 3b: Dossier generator (markdown + self-contained HTML) and pi packaging
+
+- **Phase 4:** GNU sed TypeScript reimplementation
+  - Oracle harness + characterization framework + wg-implement skill
+  - 12/12 implementation tasks shipped; full testsuite triaged
+
+- **Phase 5:** Performance validation on curl (313K LOC) — exit criteria met
+
+- **Perl support (2026-12-11):** 13th language — tree-sitter-perl (ESM grammar preloaded via TLA), golden-master tested (7 facts), smoke-verified
+
+- **Verilog/SystemVerilog support (2026-12-11):** 12th language — tree-sitter-systemverilog, golden-master tested, smoke-verified on 5 real repositories
+
 ### 📋 Future Enhancements
 
 - Implement rejection workflow (successor edges)
 - Improve review criteria (more sophisticated validation)
-- Fix 3 failing tests in MCP tools
-- Resolve tree-sitter-perl binding issue
 - Add coverage reporting per module
 - Enhance drift detection with line-level tracking
 - Create web interface for review sessions
@@ -334,4 +378,4 @@ Copyright (c) 2026 Nowng
 **Project Status:** ✅ COMPLETE AND PRODUCTION READY  
 **Total Development Time:** ~6.5 hours  
 **Final Version:** 1.0  
-**Last Updated:** 2026-12-09
+**Last Updated:** 2026-12-11
