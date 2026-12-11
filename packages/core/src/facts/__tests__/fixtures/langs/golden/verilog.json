@@ -1,0 +1,106 @@
+{
+  "language": "verilog",
+  "fixture": "golden-verilog.v",
+  "factCount": 11,
+  "facts": [
+    {
+      "id": "macro:SAMPLE_WIDTH:1",
+      "kind": "macro",
+      "name": "SAMPLE_WIDTH",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 1,
+      "endLine": 1,
+      "digest": "sha256:052fc134e1fb7cef0075eef59abbcd7e4fd014a0ab600489faab6af9e83d4a60"
+    },
+    {
+      "id": "macro:SAMPLE_BUS:2",
+      "kind": "macro",
+      "name": "SAMPLE_BUS",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 2,
+      "endLine": 2,
+      "digest": "sha256:1b31752257bde268d9b5cc6f48694d246c8bf2db02d1813b5794edd54902552c"
+    },
+    {
+      "id": "include:\"sample_defs.vh\":4",
+      "kind": "include",
+      "name": "\"sample_defs.vh\"",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 4,
+      "endLine": 4,
+      "digest": "sha256:c089423a321cde0458bdc4b1639cb2c9c8973f905cbfb302d1b81e50290ffb5c"
+    },
+    {
+      "id": "block:ansi_sample:6",
+      "kind": "block",
+      "name": "ansi_sample",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 6,
+      "endLine": 6,
+      "digest": "sha256:8f5a7436c56c66b6541307d9acc1c62820a88d1b5606f341548ba9117a6be3ec"
+    },
+    {
+      "id": "block:nonansi_sample:16",
+      "kind": "block",
+      "name": "nonansi_sample",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 16,
+      "endLine": 16,
+      "digest": "sha256:39f123967b579c04375a307525785723e9f66e3e30330c1f57d7a00236c8eef6"
+    },
+    {
+      "id": "block:top_sample:25",
+      "kind": "block",
+      "name": "top_sample",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 25,
+      "endLine": 25,
+      "digest": "sha256:abfbb4e7e772a8e243c3fded2f53ac551b7ce3fa2e2165649934b8085d72bfac"
+    },
+    {
+      "id": "function:add:26",
+      "kind": "function",
+      "name": "add",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 26,
+      "endLine": 26,
+      "digest": "sha256:08244b88d42a6239cbfabe9ee856a51a0fad51cdd38fa0f7230e626a4ede974c"
+    },
+    {
+      "id": "function:do_sample:32",
+      "kind": "function",
+      "name": "do_sample",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 32,
+      "endLine": 32,
+      "digest": "sha256:d451b42da952a4439f0f2350c6e7e9036c60e2eae8f664d6ebaf069f1b6a2fdd"
+    },
+    {
+      "id": "block:bus_if:46",
+      "kind": "block",
+      "name": "bus_if",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 46,
+      "endLine": 46,
+      "digest": "sha256:d99c3e8ad3597bcb6f1b50035966323e894285259a6d6335f206f3f042efd2d9"
+    },
+    {
+      "id": "block:sample_driver:50",
+      "kind": "block",
+      "name": "sample_driver",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 50,
+      "endLine": 50,
+      "digest": "sha256:5a325ff8c4e461f34f52e7268941706a56d4580da66f1c34a96ed7325fdd99ca"
+    },
+    {
+      "id": "block:sample_pkg:54",
+      "kind": "block",
+      "name": "sample_pkg",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-verilog.v",
+      "startLine": 54,
+      "endLine": 54,
+      "digest": "sha256:6e03c5510fd89ab1f92f4d4b31c3060eba421823f073d41e8e36b58ea2eb0c6d"
+    }
+  ]
+}

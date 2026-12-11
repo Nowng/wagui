@@ -9,7 +9,7 @@ const fixturesDir = resolve(dirname(fileURLToPath(import.meta.url)), "fixtures/l
 const goldenDir = resolve(fixturesDir, "golden");
 const repoRoot = resolve(fixturesDir, "../../../../../../../");
 
-const PHASE5_LANGUAGES: LanguageId[] = ["rust", "bash", "php", "ruby"];
+const GOLDEN_LANGUAGES: LanguageId[] = ["rust", "bash", "php", "ruby", "verilog", "perl"];
 
 interface GoldenMaster {
   language: string;
@@ -25,8 +25,8 @@ interface GoldenMaster {
   }>;
 }
 
-describe("golden-master tests (Phase 5 languages)", () => {
-  it.each(PHASE5_LANGUAGES)("extracts facts matching golden master for %s", (lang) => {
+describe("golden-master tests (Phase 5 + verilog + perl)", () => {
+  it.each(GOLDEN_LANGUAGES)("extracts facts matching golden master for %s", (lang) => {
     // Load golden master
     const goldenPath = resolve(goldenDir, `${lang}.json`);
     const goldenData: GoldenMaster = JSON.parse(readFileSync(goldenPath, "utf-8"));
@@ -63,10 +63,10 @@ describe("golden-master tests (Phase 5 languages)", () => {
     expect(accuracy, `${lang} extraction accuracy below 90%`).toBeGreaterThanOrEqual(90);
   });
   
-  it("achieves ≥90% accuracy across all Phase 5 languages", () => {
+  it("achieves ≥90% accuracy across all golden-master languages", () => {
     const results: Array<{ lang: string; accuracy: number }> = [];
     
-    for (const lang of PHASE5_LANGUAGES) {
+    for (const lang of GOLDEN_LANGUAGES) {
       const goldenPath = resolve(goldenDir, `${lang}.json`);
       const goldenData: GoldenMaster = JSON.parse(readFileSync(goldenPath, "utf-8"));
       

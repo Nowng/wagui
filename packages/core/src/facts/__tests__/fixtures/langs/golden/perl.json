@@ -1,0 +1,70 @@
+{
+  "language": "perl",
+  "fixture": "golden-perl.pl",
+  "factCount": 7,
+  "facts": [
+    {
+      "id": "include:strict:2",
+      "kind": "include",
+      "name": "strict",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-perl.pl",
+      "startLine": 2,
+      "endLine": 2,
+      "digest": "sha256:0079c569deeeebd34a568fea1edcca733ca3c06514ebae1a18bcbb7af02c603a"
+    },
+    {
+      "id": "include:warnings:3",
+      "kind": "include",
+      "name": "warnings",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-perl.pl",
+      "startLine": 3,
+      "endLine": 3,
+      "digest": "sha256:9e57dbe6fa42fe21782b78482e9c76d8b35dc0918e90d1a70875e63cd22f6f50"
+    },
+    {
+      "id": "include:POSIX:4",
+      "kind": "include",
+      "name": "POSIX",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-perl.pl",
+      "startLine": 4,
+      "endLine": 4,
+      "digest": "sha256:7fa7ab77842162fea47d515c0b956987a5fba9fd74b02b8ca5c4d1781ce885fd"
+    },
+    {
+      "id": "block:Bio::Seq:6",
+      "kind": "block",
+      "name": "Bio::Seq",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-perl.pl",
+      "startLine": 6,
+      "endLine": 6,
+      "digest": "sha256:f42bc6da30f2a33ce7dc2e369660800870738610e81f8aac9a011121a1cd3047"
+    },
+    {
+      "id": "function:new:10",
+      "kind": "function",
+      "name": "new",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-perl.pl",
+      "startLine": 10,
+      "endLine": 10,
+      "digest": "sha256:b4eb83b3fd7c532772a781752542adbfe7d4fd3ad948f359096ab0cd29471d31"
+    },
+    {
+      "id": "function:read_label:15",
+      "kind": "function",
+      "name": "read_label",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-perl.pl",
+      "startLine": 15,
+      "endLine": 15,
+      "digest": "sha256:e7a8f66b8678ab60d61a82005f5c435141c9783b59a28571d12006c73a508a0a"
+    },
+    {
+      "id": "function:format_time:20",
+      "kind": "function",
+      "name": "format_time",
+      "file": "wagui/packages/core/src/facts/__tests__/fixtures/langs/golden-perl.pl",
+      "startLine": 20,
+      "endLine": 20,
+      "digest": "sha256:62851feb13e5bbc49f138cf9abc33a01be69911cd7ca294d205174313805c8b3"
+    }
+  ]
+}

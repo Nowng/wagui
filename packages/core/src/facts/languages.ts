@@ -21,8 +21,9 @@ export type LanguageId =
   | "rust"
   | "bash"
   | "php"
-  | "ruby";
-  // | "perl"; // BLOCKED: tree-sitter-perl binding has runtime issues ("Cannot read properties of undefined")
+  | "ruby"
+  | "verilog"
+  | "perl";
 
 export interface LanguageSpec {
   id: LanguageId;
@@ -107,6 +108,18 @@ export const LANGUAGE_REGISTRY: Record<LanguageId, LanguageSpec> = {
     grammarPackage: "tree-sitter-ruby",
     query: loadQuery("ruby"),
   },
+  verilog: {
+    id: "verilog",
+    extensions: [".v", ".sv", ".vh", ".svh"],
+    grammarPackage: "tree-sitter-systemverilog",
+    query: loadQuery("verilog"),
+  },
+  perl: {
+    id: "perl",
+    extensions: [".pl", ".pm"],
+    grammarPackage: "tree-sitter-perl",
+    query: loadQuery("perl"),
+  },
 };
 
 /** Resolve a language by file name (extension match, case-insensitive). */
@@ -159,6 +172,36 @@ interface LoadedGrammar {
 
 const grammarCache = new Map<LanguageId, LoadedGrammar>();
 
+/** Grammar packages whose Node binding is ESM-with-top-level-await and cannot be `require`d. */
+export const ESM_GRAMMAR_IDS: LanguageId[] = ["perl"];
+
+/**
+ * Fill `grammarCache` for ESM-only grammars via dynamic import, so the sync
+ * extraction path (`loadGrammar`/`extractFacts`) keeps working unchanged.
+ * Fail-fast: a descriptive Error beats silently skipping files (Phase 5.5 lesson).
+ */
+export async function preloadGrammars(ids: LanguageId[] = ESM_GRAMMAR_IDS): Promise<void> {
+  const ts = require_("tree-sitter") as TSModule;
+  for (const id of ids) {
+    if (grammarCache.has(id)) continue;
+    const spec = LANGUAGE_REGISTRY[id];
+    let mod: Record<string, unknown>;
+    try {
+      mod = (await import(spec.grammarPackage)) as Record<string, unknown>;
+    } catch (err) {
+      throw new Error(
+        `wagui: failed to preload ESM grammar "${spec.grammarPackage}": ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
+    }
+    const language = spec.grammarExport ? mod[spec.grammarExport] : (mod.default ?? mod);
+    grammarCache.set(id, { language, query: new ts.Query(language, spec.query) });
+  }
+}
+
+await preloadGrammars();
+
 function loadGrammar(spec: LanguageSpec): LoadedGrammar {
   const cached = grammarCache.get(spec.id);
   if (cached) return cached;
@@ -189,6 +232,7 @@ const CAPTURE_KIND: Record<string, FactNode["kind"]> = {
   method: "function",
   interface: "block",
   singleton: "block",
+  package: "block",
 };
 
 function findFirstNode(node: TSNode, type: string): TSNode | null {
@@ -203,12 +247,13 @@ function findFirstNode(node: TSNode, type: string): TSNode | null {
 function factName(node: TSNode): string {
   const named = node.childForFieldName("name");
   if (named) return named.text;
-  if (node.type === "preproc_include") {
-    // Name includes by their header text, e.g. `<sed.h>` or `"sed.h"`.
+  if (node.type === "preproc_include" || node.type === "include_compiler_directive") {
+    // Name includes by their header text, e.g. `<sed.h>`, `"sed.h"`, `"sample_defs.vh"`.
     const lib =
       findFirstNode(node, "system_lib_string") ??
       findFirstNode(node, "string_literal") ??
-      findFirstNode(node, "string");
+      findFirstNode(node, "string") ??
+      findFirstNode(node, "quoted_string");
     if (lib) return lib.text;
   }
   // tree-sitter-c puts a function's name under function_declarator, not on
@@ -231,6 +276,11 @@ function factName(node: TSNode): string {
     );
     if (typeIdent) return typeIdent.text;
   }
+  // SystemVerilog declarations are named through a nested `simple_identifier`
+  // under a header node; the identifier itself is the fact's name.
+  if (node.type === "simple_identifier") return node.text;
+  // Perl field-anchored captures are the name token itself (bareword/package).
+  if (node.type === "bareword" || node.type === "package") return node.text;
   const first = node.children.find((c: { type: string }) => c.type === "identifier");
   if (first) return first.text;
   return `${node.type}@${node.startPosition.row + 1}`;

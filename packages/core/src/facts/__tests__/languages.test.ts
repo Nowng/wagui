@@ -20,13 +20,14 @@ const SAMPLES: Record<LanguageId, string> = {
   bash: "sample.sh",
   php: "sample.php",
   ruby: "sample.rb",
-  // perl: "sample.pl", // BLOCKED: tree-sitter-perl binding has runtime issues
+  verilog: "sample.v",
+  perl: "sample.pl",
 };
 
 const ALL_LANGS = Object.keys(SAMPLES) as LanguageId[];
 
 describe("language registry", () => {
-  it("covers 11 languages (7 v1 + 4 Phase 5)", () => {
+  it("covers 13 languages (7 v1 + 4 Phase 5 + verilog + perl)", () => {
     expect(Object.keys(LANGUAGE_REGISTRY).sort()).toEqual([...ALL_LANGS].sort());
   });
 
@@ -66,6 +67,11 @@ describe("language registry", () => {
     expect(languagesForFile("script.sh")?.id).toBe("bash");
     expect(languagesForFile("script.php")?.id).toBe("php");
     expect(languagesForFile("script.rb")?.id).toBe("ruby");
-    // expect(languagesForFile("script.pl")?.id).toBe("perl"); // TODO: tree-sitter-perl has top-level await issue
+    expect(languagesForFile("rtl.v")?.id).toBe("verilog");
+    expect(languagesForFile("rtl.SV")?.id).toBe("verilog");
+    expect(languagesForFile("defs.vh")?.id).toBe("verilog");
+    expect(languagesForFile("defs.svh")?.id).toBe("verilog");
+    expect(languagesForFile("script.pl")?.id).toBe("perl");
+    expect(languagesForFile("Module.pm")?.id).toBe("perl");
   });
 });
